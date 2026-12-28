@@ -408,6 +408,6 @@ jobs:
             export VERSION=$(git rev-list --count HEAD)
             bash .github/scripts/telebot.sh "${{ steps.compileZip.outputs.zipName }}"
           else
-            echo "Telegram bot token or chatid is undefined!"
-            exit 1
+            echo "Telegram credentials are not configured; skipping Telegram upload."
+            echo "The flashable ZIP was already packaged and remains available as a workflow artifact."
           fi
