@@ -395,6 +395,14 @@ jobs:
         id: compileZip
         run: bash .github/scripts/compile_zip.sh
 
+      - name: Upload Flashable ZIP Artifact
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: azenith-flashable-zip
+          path: ${{ steps.compileZip.outputs.zipName }}
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload To Telegram
         env:
           CHAT_ID: ${{ secrets.CHAT_ID }}
