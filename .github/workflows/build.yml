@@ -19,6 +19,9 @@ on:
       - "version"
       - "version_type"
 
+permissions:
+  contents: write
+
 concurrency:
   group: build
   cancel-in-progress: true
@@ -395,13 +398,26 @@ jobs:
         id: compileZip
         run: bash .github/scripts/compile_zip.sh
 
-      - name: Upload Flashable ZIP Artifact
-        uses: actions/upload-artifact@v7.0.1
+      - name: Publish AZenith Modded Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: azenith-flashable-zip
-          path: ${{ steps.compileZip.outputs.zipName }}
-          if-no-files-found: error
-          retention-days: 7
+          tag_name: azenith-modded-v${{ steps.compileZip.outputs.zipName }}-${{ github.run_number }}
+          name: Azenith Modded (${{ steps.compileZip.outputs.zipName }})
+          body: |
+            Automated AZenith Modded build.
+
+            - Source version: ${{ steps.compileZip.outputs.zipName }}
+            - Commit: ${{ github.sha }}
+            - Build: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Install the flashable ZIP using a compatible recovery or module manager.
+          files: |
+            ${{ steps.compileZip.outputs.zipName }}
+            manager/app/build/outputs/apk/${{ env.APK_SUBDIR }}/*.apk
+          draft: false
+          prerelease: false
+          make_latest: true
 
       - name: Upload To Telegram
         env:
