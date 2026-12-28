@@ -398,16 +398,20 @@ jobs:
         id: compileZip
         run: bash .github/scripts/compile_zip.sh
 
+      - name: Read Release Version
+        id: releaseMeta
+        run: echo "version=$(tr -d '\\n\\r ' < version)" >> "$GITHUB_OUTPUT"
+
       - name: Publish AZenith Modded Release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: azenith-modded-v${{ steps.compileZip.outputs.zipName }}-${{ github.run_number }}
-          name: Azenith Modded (${{ steps.compileZip.outputs.zipName }})
+          tag_name: azenith-modded-v${{ steps.releaseMeta.outputs.version }}-${{ github.run_number }}
+          name: Azenith Modded (${{ steps.releaseMeta.outputs.version }})
           body: |
             Automated AZenith Modded build.
 
-            - Source version: ${{ steps.compileZip.outputs.zipName }}
+            - Source version: ${{ steps.releaseMeta.outputs.version }}
             - Commit: ${{ github.sha }}
             - Build: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
