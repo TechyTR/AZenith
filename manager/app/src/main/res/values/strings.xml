@@ -1592,4 +1592,10 @@
     <string name="sidepanel_tile_cleanup">Cleanup</string>
     <string name="sidepanel_tile_no_calls">No Calls</string>
     <string name="sidepanel_tile_lock_bright">Lock Bright</string>
+    <string name="custom_shortcut_title">Create custom home-screen shortcut</string>
+    <string name="custom_shortcut_desc">Choose a picture and pin a separate AZenith shortcut. The installed app icon stays unchanged.</string>
+    <string name="custom_shortcut_long">AZenith custom shortcut</string>
+    <string name="custom_shortcut_requested">Shortcut request sent to your launcher.</string>
+    <string name="custom_shortcut_unavailable">Your launcher does not support pinned shortcuts.</string>
+    <string name="custom_shortcut_failed">Could not create the shortcut from that image.</string>
 </resources>

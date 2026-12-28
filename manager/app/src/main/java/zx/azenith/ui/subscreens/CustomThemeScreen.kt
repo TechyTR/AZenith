@@ -20,6 +20,7 @@ package zx.azenith.ui.subscreens
 
 import zx.azenith.ui.theme.azShape
 import zx.azenith.ui.theme.currentPersonalization
+import zx.azenith.ui.theme.NavStyle
 import zx.azenith.ui.theme.azShapeCorners
 
 
@@ -218,6 +219,7 @@ fun ColorPaletteScreen(navController: NavController) {
             .putFloat(Personalization.PREF_TEXT, next.textScale)
             .putString(Personalization.PREF_ROUNDNESS, next.cornerStyle.ordinal.toString())
             .putString(Personalization.PREF_ACCENT, next.accentIntensity.ordinal.toString())
+            .putString(Personalization.PREF_NAV_STYLE, next.navStyle.ordinal.toString())
             .putFloat(Personalization.PREF_NAV_SHAPE, next.navRadius)
             .putString(Personalization.PREF_NAV_LABELS, next.navLabels.ordinal.toString())
             .putBoolean(Personalization.PREF_NAV_VIBRANT, next.vibrantNav)
@@ -905,8 +907,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
         ) {
             ExpressiveColumn(
                 content = buildList {
-                    // The bar style is no longer user-selectable: the floating pill is
-                    // the only style, so there is no toggle here.
+                    add {
+                        CardItem {
+                            JumpRow(activeId = jumpPulse, entryId = "pers.nav_style") {
+                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    LabeledControl(Icons.Filled.Widgets, "Navigation bar style")
+                                    ConnectedToggleRow(
+                                        options = listOf(NavStyle.Floating, NavStyle.LiquidGlass),
+                                        selected = personalization.navStyle,
+                                        label = { if (it == NavStyle.LiquidGlass) "MIUIX Liquid Glass" else stringResource(it.labelRes) },
+                                        onSelect = { onPersonalizationChange(personalization.copy(navStyle = it)) },
+                                        focusKeyPrefix = "pers.nav_style"
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     add {
                         CardItem {
                             JumpRow(activeId = jumpPulse, entryId = "pers.nav_shape") {

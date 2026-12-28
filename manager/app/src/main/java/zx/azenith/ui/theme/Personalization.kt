@@ -286,7 +286,9 @@ data class Personalization(
                 // The style is no longer user-selectable: the floating bar is the
                 // only one shipped. Read as a constant so an install that saved
                 // Pinned comes back on the floating bar instead of an orphan mode.
-                navStyle = NavStyle.Floating,
+                navStyle = NavStyle.fromValue(
+                    p.getString(PREF_NAV_STYLE, null)?.toIntOrNull() ?: NavStyle.Floating.ordinal
+                ),
                 // Nav corners keep their own continuous dial and slider.
                 navRadius = p.floatOr(PREF_NAV_SHAPE, NAV_CENTER_RADIUS),
                 navLabels = NavLabelMode.fromValue(
@@ -472,7 +474,8 @@ private fun <T> FiniteAnimationSpec<T>.stretched(factor: Float): FiniteAnimation
  */
 enum class NavStyle(val labelRes: Int) {
     Floating(R.string.nav_style_floating),
-    Pinned(R.string.nav_style_pinned);
+    Pinned(R.string.nav_style_pinned),
+    LiquidGlass(R.string.nav_style_floating);
 
     companion object {
         fun fromValue(value: Int): NavStyle = entries.getOrElse(value) { Floating }

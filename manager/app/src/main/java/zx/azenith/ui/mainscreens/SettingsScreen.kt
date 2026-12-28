@@ -25,6 +25,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.ImageDecoder
+import android.graphics.drawable.Icon
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -77,6 +82,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import zx.azenith.BuildConfig
+import zx.azenith.MainActivity
 import zx.azenith.R
 import zx.azenith.ui.component.*
 import zx.azenith.ui.gamespace.isGameSpaceLauncherEnabled
@@ -247,6 +253,42 @@ fun SettingsScreen(
             logFileToDelete = null
         }
     }
+    val customShortcutImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            try {
+                val bitmap = ImageDecoder.decodeBitmap(
+                    ImageDecoder.createSource(context.contentResolver, uri)
+                ) { decoder, _, _ -> decoder.setTargetSize(512, 512) }
+                val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+                if (shortcutManager != null && shortcutManager.isRequestPinShortcutSupported) {
+                    val shortcut = ShortcutInfo.Builder(
+                        context,
+                        "azenith_custom_${System.currentTimeMillis()}"
+                    )
+                        .setShortLabel(context.getString(R.string.app_name))
+                        .setLongLabel(context.getString(R.string.custom_shortcut_long))
+                        .setIcon(Icon.createWithBitmap(bitmap))
+                        .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
+                        .build()
+                    val accepted = shortcutManager.requestPinShortcut(shortcut, null)
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            context.getString(if (accepted) R.string.custom_shortcut_requested else R.string.custom_shortcut_unavailable)
+                        )
+                    }
+                } else {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.custom_shortcut_unavailable))
+                    }
+                }
+            } catch (_: Exception) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(context.getString(R.string.custom_shortcut_failed))
+                }
+            }
+        }
+    }
+
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -439,6 +481,17 @@ fun SettingsScreen(
                                         }
                                     },
                                     {
+                                        ExpressiveListItem(
+                                            onClick = { customShortcutImageLauncher.launch("image/*") },
+                                            headlineContent = { Text(stringResource(R.string.custom_shortcut_title)) },
+                                            supportingContent = { Text(stringResource(R.string.custom_shortcut_desc)) },
+                                            leadingContent = { LeadingIcon(icon = Icons.Rounded.AddHome) },
+                                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                                            focusKey = "settings.custom_shortcut",
+                                            focusIndex = 4
+                                        )
+                                    },
+                                    {
                                         JumpRow(activeId = jumpPulse, entryId = "settings.gamespace_mode") {
                                             ExpressiveSwitchItem(
                                                 icon = Icons.Rounded.SportsEsports,
@@ -599,6 +652,15 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                    )
+                }
+                item {
+                    Text(
+                        text = "modded by Nevruz",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }

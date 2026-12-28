@@ -1259,8 +1259,8 @@ fun MainScreen() {
                                         ?: R.string.app_name
                                 ),
                                 onItemSelected = onNavSelected,
-                                blurring = isBlurEnabled,
-                                accentPanel = currentPersonalization().vibrantNav && !isBlurEnabled,
+                                blurring = isBlurEnabled || currentPersonalization().navStyle == zx.azenith.ui.theme.NavStyle.LiquidGlass,
+                                accentPanel = currentPersonalization().vibrantNav && !isBlurEnabled && currentPersonalization().navStyle != zx.azenith.ui.theme.NavStyle.LiquidGlass,
                                 scale = currentPersonalization().navScale,
                                 spacing = currentPersonalization().navSpacing,
                                 cornerFraction = currentPersonalization().navRadius,
@@ -1298,7 +1298,7 @@ fun MainScreen() {
                                 navLabels = currentPersonalization().navLabels,
                                 // The blur owns the bar's colour, so the tint is off
                                 // whenever it is on regardless of what the pref still says.
-                                vibrantNav = currentPersonalization().vibrantNav && !isBlurEnabled,
+                                vibrantNav = currentPersonalization().vibrantNav && !isBlurEnabled && currentPersonalization().navStyle != zx.azenith.ui.theme.NavStyle.LiquidGlass,
                                 navScale = currentPersonalization().navScale,
                                 navSpacing = currentPersonalization().navSpacing,
                                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -1419,7 +1419,7 @@ fun BottomNavBar(
     // Whether a real blur is drawn. A transparent surface is only correct when
     // there is a haze source to sample behind it; without one the bar would be
     // an invisible hole, which is why the mock has to opt in differently.
-    val blurring = isBlurEnabled && hazeState != null
+    val blurring = (isBlurEnabled || navStyle == zx.azenith.ui.theme.NavStyle.LiquidGlass) && hazeState != null
 
     // Read from the configuration rather than a constant: the bar has to keep
     // its margin on a narrow screen too, where a hard-coded cap would overflow.
@@ -1529,7 +1529,7 @@ fun BottomNavBar(
             },
             // A pinned bar sits flush with the window rather than floating over the
             // page, so it needs no drop shadow; the others keep theirs to lift off.
-            shadowElevation = if (isBlurEnabled || pinned) 0.dp else 8.dp
+            shadowElevation = if (blurring || pinned) 0.dp else 8.dp
         ) {
             // One list of items, built once; the bar lays them out in a row under
             // the finger. Landscape is [zx.azenith.ui.component.NavDock] instead,
@@ -1560,7 +1560,7 @@ fun BottomNavBar(
                         item = item,
                         selectionProgress = progress,
                         labelWidth = labelWidths[index] + 5.dp,
-                        isBlurEnabled = isBlurEnabled,
+                        isBlurEnabled = blurring,
                         labelMode = navLabels,
                         pinnedProgress = pinnedProgressNow,
                         accentBar = accentBar,
