@@ -478,7 +478,7 @@ enum class NavStyle(val labelRes: Int) {
     LiquidGlass(R.string.nav_style_floating);
 
     companion object {
-        fun fromValue(value: Int): NavStyle = entries.getOrElse(value) { Floating }
+        fun fromValue(value: Int): NavStyle = if (value == LiquidGlass.ordinal) LiquidGlass else Floating
     }
 }
 

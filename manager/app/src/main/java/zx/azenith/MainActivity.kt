@@ -1560,7 +1560,7 @@ fun BottomNavBar(
                         item = item,
                         selectionProgress = progress,
                         labelWidth = labelWidths[index] + 5.dp,
-                        isBlurEnabled = isBlurEnabled,
+                        isBlurEnabled = blurring,
                         labelMode = navLabels,
                         pinnedProgress = pinnedProgressNow,
                         accentBar = accentBar,
