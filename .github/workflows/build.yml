@@ -265,10 +265,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-manager-
 
-      - name: Decode keystore
+      - name: Decode keystore (when configured)
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
-        run: echo "$KEYSTORE" | base64 -d > manager/app/azenith.jks
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > manager/app/azenith.jks
+          else
+            echo "No release keystore configured; building an unsigned release APK."
+          fi
 
       - name: Build Manager APK
         working-directory: ./manager
@@ -302,7 +307,11 @@ jobs:
           RENAMED_APK="${APK_DIR}/AZenith-${VERSION}-${VERSION_CODE}-${SHORT_SHA}-${VERSION_TYPE}.apk"
           mv "$APK_PATH" "$RENAMED_APK"
           BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$RENAMED_APK"
+          if [ -n "${{ secrets.KEYSTORE }}" ]; then
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$RENAMED_APK"
+          else
+            echo "Unsigned fork build: signing verification skipped."
+          fi
           echo "APK_PATH=$RENAMED_APK" >> "$GITHUB_ENV"
           ls -lh "$RENAMED_APK"
 

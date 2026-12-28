@@ -55,7 +55,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             vcsInfo.include = false
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSigning = signingConfigs.getByName("release")
+            // Fork builds may not have access to the upstream signing secrets.
+            // Keep release builds buildable, but leave their APK unsigned.
+            // When the keystore is present, preserve the configured release key.
+            signingConfig = if (releaseSigning.storeFile != null) releaseSigning else null
             
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), 
