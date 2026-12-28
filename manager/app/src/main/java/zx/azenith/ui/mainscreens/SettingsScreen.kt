@@ -601,6 +601,15 @@ fun SettingsScreen(
                         }
                     )
                 }
+                item {
+                    Text(
+                        text = "modded by Nevruz",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
             }
         }
 
