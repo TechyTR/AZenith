@@ -283,9 +283,8 @@ data class Personalization(
                 accentIntensity = AccentIntensity.fromValue(
                     p.getString(PREF_ACCENT, null)?.toIntOrNull() ?: AccentIntensity.Balanced.ordinal
                 ),
-                // The style is no longer user-selectable: the floating bar is the
-                // only one shipped. Read as a constant so an install that saved
-                // Pinned comes back on the floating bar instead of an orphan mode.
+                // Read the saved presentation preset. Unknown ordinals safely fall
+                // back to Floating so future versions do not break older installs.
                 navStyle = NavStyle.fromValue(
                     p.getString(PREF_NAV_STYLE, null)?.toIntOrNull() ?: NavStyle.Floating.ordinal
                 ),
@@ -468,9 +467,9 @@ private fun <T> FiniteAnimationSpec<T>.stretched(factor: Float): FiniteAnimation
  *
  * [Pinned] is the pre-M3 bar: full width, edge to edge, icons only.
  * [Floating] is the current pill that floats clear of the screen edges.
- * The app always uses [Floating]; the toggle that used to choose between them
- * has been removed, so [Pinned] is retained only for the bar's layout code
- * path and is never selected from the UI or from saved settings.
+ * [LiquidGlass] keeps the same layout but always samples the Haze source for
+ * a translucent, blurred surface. [Pinned] remains available to the legacy
+ * layout path but is not exposed in the personalization picker.
  */
 enum class NavStyle(val labelRes: Int) {
     Floating(R.string.nav_style_floating),
